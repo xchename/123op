@@ -52,14 +52,16 @@ jobs:
       run: |
         git clone $REPO_URL -b $REPO_BRANCH openwrt
 
-    # ✅ 缓存 dl（升级 key 彻底隔离旧损坏缓存）
+    # ✅ 缓存 dl（排除 go-mod-cache，避免缓存被损坏的 Go 模块）
     - name: Cache dl
       uses: actions/cache@v4
       with:
-        path: openwrt/dl
-        key: dl-v2-${{ github.run_id }}
+        path: |
+          openwrt/dl
+          !openwrt/dl/go-mod-cache
+        key: dl-v3-${{ github.run_id }}
         restore-keys: |
-          dl-v2-
+          dl-v3-
 
     # ✅ 自定义 feeds
     - name: Load custom feeds
